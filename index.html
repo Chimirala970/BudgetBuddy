@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BudgetBuddy - Enhanced Personal Finance Tracker</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #6366f1;
+            --secondary: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-primary: #fafafb;
+            --bg-secondary: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #f1f5f9 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 24px;
+            min-height: 100vh;
+        }
+
+        /* Enhanced Sidebar */
+        .sidebar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: var(--radius);
+            padding: 24px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            color: white;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            margin-bottom: 8px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: white;
+            transform: translateX(-100%);
+            transition: var(--transition);
+        }
+
+        .nav-item.active::before {
+            transform: translateX(0);
+        }
+
+        /* Enhanced Main Content */
+        .main {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .header {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--success));
+        }
+
+        .balance-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .balance-meta {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 16px;
+        }
+
+        .quick-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+        }
+
+        /* Enhanced Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+            transition: var(--transition);
+        }
+
+        .card.income {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(16, 185, 129, 0.02) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+        }
+        
+        .card.income::before { 
+            background: linear-gradient(90deg, var(--success), #34d399); 
+        }
+
+        .card.expense {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(239, 68, 68, 0.02) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.1);
+        }
+        
+        .card.expense::before { 
+            background: linear-gradient(90deg, var(--danger), #fb7185); 
+        }
+
+        .card.saving {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(245, 158, 11, 0.02) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.1);
+        }
+        
+        .card.saving::before { 
+            background: linear-gradient(90deg, var(--warning), #fbbf24); 
+        }
+
+        .card.category {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(99, 102, 241, 0.02) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+        
+        .card.category::before { 
+            background: linear-gradient(90deg, var(--primary), var(--primary-light)); 
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .card-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        /* Enhanced Chart */
+        .chart-container {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chart-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            background: transparent;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .chart-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 250px;
+            padding: 20px;
+        }
+
+        .chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-line {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .chart-dot {
+            fill: var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .chart-dot:hover {
+            fill: var(--primary-light);
+            r: 6;
+        }
+
+        .chart-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding: 0 20px;
+        }
+
+        .chart-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .y-axis-labels {
+            position: absolute;
+            left: 0;
+            top: 20px;
+            height: calc(100% - 40px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-right: 10px;
+        }
+
+        .y-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .chart-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            pointer-events: none;
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        /* Enhanced Transactions */
+        .transactions-container {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .transactions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .add-transaction-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-transaction-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .transaction-item:hover {
+            background: rgba(0, 0, 0, 0.02);
+            margin: 0 -24px;
+            padding: 16px 24px;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            font-size: 1.2rem;
+        }
+
+        .transaction-details {
+            flex: 1;
+        }
+
+        .transaction-title {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .transaction-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .transaction-amount.income {
+            color: var(--success);
+        }
+
+        .transaction-amount.expense {
+            color: var(--danger);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .sidebar {
+                position: static;
+                padding: 16px;
+            }
+            
+            .header {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 12px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-wrapper {
+                height: 200px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Enhanced Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo">💰</div>
+                <div>
+                    <div style="font-weight: 700; font-size: 1.1rem;">BudgetBuddy</div>
+                    <div style="font-size: 0.875rem; opacity: 0.8;">Personal Finance</div>
+                </div>
+            </div>
+            
+            <nav>
+                <a href="#" class="nav-item active">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span>📁</span>
+                    <span>Categories</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span>📈</span>
+                    <span>Reports</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span>🎯</span>
+                    <span>Goals</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span>⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Enhanced Main Content -->
+        <main class="main">
+            <!-- Enhanced Header -->
+            <section class="header">
+                <div class="balance-section">
+                    <h1 id="totalBalance">₹24,860.50</h1>
+                    <p class="balance-meta">Total Balance • Last updated: Aug 9, 2025</p>
+                </div>
+                <div class="profile-section">
+                    <div class="quick-stats">
+                        <div class="stat-item">
+                            <span>Monthly Spent:</span>
+                            <strong style="color: var(--danger);">₹7,420</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Savings Rate:</span>
+                            <strong style="color: var(--success);">28%</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Hello, Chandana</span>
+                        </div>
+                    </div>
+                    <div class="avatar">Ch</div>
+                </div>
+            </section>
+
+            <!-- Enhanced Stats Grid -->
+            <section class="stats-grid">
+                <div class="card income">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                            💰
+                        </div>
+                        <div class="tooltip" data-tooltip="Total income this month">ℹ️</div>
+                    </div>
+                    <div class="card-value" style="color: var(--success);">₹26,500</div>
+                    <div class="card-label">Total Income</div>
+                </div>
+
+                <div class="card expense">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">
+                            💸
+                        </div>
+                        <div class="tooltip" data-tooltip="Total expenses this month">ℹ️</div>
+                    </div>
+                    <div class="card-value" style="color: var(--danger);">₹7,420</div>
+                    <div class="card-label">Total Expenses</div>
+                </div>
+
+                <div class="card saving">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+                            🎯
+                        </div>
+                        <div class="tooltip" data-tooltip="Amount saved this month">ℹ️</div>
+                    </div>
+                    <div class="card-value" style="color: var(--warning);">₹19,080</div>
+                    <div class="card-label">Total Savings</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: rgba(79, 70, 229, 0.1); color: var(--primary);">
+                            🍽️
+                        </div>
+                        <div class="tooltip" data-tooltip="Highest spending category">ℹ️</div>
+                    </div>
+                    <div class="card-value">Food</div>
+                    <div class="card-label">Top Category (₹2,100)</div>
+                </div>
+            </section>
+
+           <!-- Enhanced Chart -->
+            <section class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">Spending Overview</h3>
+                    <div class="chart-controls">
+                        <button class="chart-btn active">7 Days</button>
+                        <button class="chart-btn">30 Days</button>
+                        <button class="chart-btn">3 Months</button>
+                    </div>
+                </div>
+                
+                <div class="chart-wrapper">
+                    <div class="y-axis-labels">
+                        <div class="y-label">₹3,000</div>
+                        <div class="y-label">₹2,000</div>
+                        <div class="y-label">₹1,000</div>
+                        <div class="y-label">₹0</div>
+                    </div>
+                    <svg class="chart-svg" id="chartSvg" viewBox="0 0 800 200">
+                        <!-- Chart will be generated by JavaScript -->
+                    </svg>
+                    <div class="chart-tooltip" id="chartTooltip"></div>
+                </div>
+                <div class="chart-labels" id="chartLabels">
+                    <!-- Labels will be generated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Enhanced Transactions -->
+            <section class="transactions-container">
+                <div class="transactions-header">
+                    <h3>Recent Transactions</h3>
+                    <button class="add-transaction-btn" onclick="addTransaction()">
+                        <span>+</span>
+                        <span>Add Transaction</span>
+                    </button>
+                </div>
+                
+                <div id="transactionsList">
+                    <!-- Transactions will be generated by JavaScript -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Sample data for line chart
+        const chartData = [
+            { day: 'Mon', amount: 1400, type: 'expense' },
+            { day: 'Tue', amount: 800, type: 'expense' },
+            { day: 'Wed', amount: 1800, type: 'expense' },
+            { day: 'Thu', amount: 1200, type: 'expense' },
+            { day: 'Fri', amount: 1500, type: 'expense' },
+            { day: 'Sat', amount: 2200, type: 'expense' },
+            { day: 'Sun', amount: 1900, type: 'expense' },
+            { day: 'Mon', amount: 2600, type: 'expense' },
+            { day: 'Tue', amount: 2000, type: 'expense' }
+        ];
+
+        // Generate line chart
+        function generateChart() {
+            const svg = document.getElementById('chartSvg');
+            const labelsContainer = document.getElementById('chartLabels');
+            const tooltip = document.getElementById('chartTooltip');
+            
+            const maxAmount = 3000; // Fixed max for consistent scaling
+            const svgWidth = 800;
+            const svgHeight = 200;
+            const padding = 40;
+            
+            // Clear previous content
+            svg.innerHTML = '';
+            
+            // Calculate points
+            const points = chartData.map((item, index) => {
+                const x = padding + (index * (svgWidth - 2 * padding)) / (chartData.length - 1);
+                const y = svgHeight - padding - ((item.amount / maxAmount) * (svgHeight - 2 * padding));
+                return { x, y, ...item };
+            });
+            
+            // Create path for line
+            const pathData = points.map((point, index) => 
+                `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`
+            ).join(' ');
+            
+            // Add line path
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', pathData);
+            path.setAttribute('class', 'chart-line');
+            svg.appendChild(path);
+            
+            // Add dots
+            points.forEach((point, index) => {
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', point.x);
+                circle.setAttribute('cy', point.y);
+                circle.setAttribute('r', 4);
+                circle.setAttribute('class', 'chart-dot');
+                
+                // Add hover events
+                circle.addEventListener('mouseenter', (e) => {
+                    const rect = svg.getBoundingClientRect();
+                    tooltip.style.left = (e.clientX - rect.left) + 'px';
+                    tooltip.style.top = (e.clientY - rect.top - 40) + 'px';
+                    tooltip.textContent = `${point.day}: ₹${point.amount.toLocaleString()}`;
+                    tooltip.style.opacity = '1';
+                });
+                
+                circle.addEventListener('mouseleave', () => {
+                    tooltip.style.opacity = '0';
+                });
+                
+                svg.appendChild(circle);
+            });
+            
+            // Generate labels
+            labelsContainer.innerHTML = chartData.map(item => 
+                `<div class="chart-label">${item.day}</div>`
+            ).join('');
+        }
+
+        const transactions = [
+            { date: '2025-08-09', category: 'Food', description: 'Lunch — Cafe Mocha', amount: -420, type: 'expense', icon: '🍽️' },
+            { date: '2025-08-08', category: 'Salary', description: 'August Salary', amount: 25000, type: 'income', icon: '💼' },
+            { date: '2025-08-07', category: 'Transport', description: 'Monthly pass', amount: -1200, type: 'expense', icon: '🚌' },
+            { date: '2025-08-06', category: 'Utilities', description: 'Electricity bill', amount: -640, type: 'expense', icon: '⚡' },
+            { date: '2025-08-05', category: 'Freelance', description: 'Project — UI kit', amount: 1500, type: 'income', icon: '💻' },
+            { date: '2025-08-04', category: 'Food', description: 'Grocery', amount: -1680, type: 'expense', icon: '🛒' }
+        ];
+
+        // Generate transactions
+        function generateTransactions() {
+            const container = document.getElementById('transactionsList');
+            
+            container.innerHTML = transactions.map(transaction => {
+                const amountClass = transaction.amount > 0 ? 'income' : 'expense';
+                const amountText = transaction.amount > 0 ? `+₹${transaction.amount.toLocaleString()}` : `-₹${Math.abs(transaction.amount).toLocaleString()}`;
+                
+                return `
+                    <div class="transaction-item">
+                        <div class="transaction-icon" style="background: ${getIconBg(transaction.type)};">
+                            ${transaction.icon}
+                        </div>
+                        <div class="transaction-details">
+                            <div class="transaction-title">${transaction.description}</div>
+                            <div class="transaction-meta">${transaction.category} • ${formatDate(transaction.date)}</div>
+                        </div>
+                        <div class="transaction-amount ${amountClass}">
+                            ${amountText}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getIconBg(type) {
+            switch(type) {
+                case 'income': return 'rgba(16, 185, 129, 0.1)';
+                case 'expense': return 'rgba(239, 68, 68, 0.1)';
+                default: return 'rgba(156, 163, 175, 0.1)';
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function addTransaction() {
+            // Simple demo - in a real app, this would open a modal
+            alert('Add Transaction feature would open here!\n\nThis would include:\n• Amount input\n• Category selection\n• Date picker\n• Description field\n• Save/Cancel buttons');
+        }
+
+        // Chart control buttons
+        document.querySelectorAll('.chart-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                
+                // In a real app, this would update the chart data
+                console.log('Chart period changed to:', e.target.textContent);
+            });
+        });
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+            });
+        });
+
+        // Add hover effects to cards
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-4px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            generateChart();
+            generateTransactions();
+            
+            // Add a subtle animation to the balance
+            const balance = document.getElementById('totalBalance');
+            balance.style.opacity = '0';
+            balance.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                balance.style.transition = 'all 0.6s ease';
+                balance.style.opacity = '1';
+                balance.style.transform = 'translateY(0)';
+            }, 300);
+        });
+    </script>
+</body>
+</html>
